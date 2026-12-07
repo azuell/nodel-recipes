@@ -1,11 +1,13 @@
 '''
-*BrightSign* using its built-in API (HTTP Digest authentication)
+**BrightSign** using its built-in API (HTTP Digest authentication)
 
 ---
 
-`REV 5 2026.11.17 azuell`
+`REV 5 2026.12.07 azuell`
 
-* Control with reboot, screen on/off
+***NOTE: REQUIRES [LDWS](https://docs.brightsign.biz/develop/local-dws-apis) ENABLED IN BRIGHTSIGN PLAYER SETUP***
+
+* Control player with reboot, screen on/off
 * Optional authentication using HTTP Digest authentication
 * Optional remote IP binding
 * Snapshots on demand
@@ -30,8 +32,6 @@ socket.setdefaulttimeout(10) # urllib2 has no timeout argument in Jython 2.5
 
 STATUS_CHECK_INTERVAL = 60 # seconds
 
-_ipAddress = None
-
 _authenticationRequired = False
 _username = None
 _password = None
@@ -47,14 +47,11 @@ param_IPAddress = Parameter({'title': 'IP Address', 'schema': {'type': 'string',
 
 local_event_IPAddress = LocalEvent({'group': 'Addressing', 'schema': {'type': 'string'}})
 
+# the event is the single source of truth: it always holds the address in use (from the parameter or a binding)
 def remote_event_IPAddress(arg):
-  global _ipAddress
-  if is_blank(param_IPAddress):
-    previous = local_event_IPAddress.getArg()
-    if arg != previous:
-      info(0, 'IP address updated to %s (previously %s)' % (arg, previous))
-      local_event_IPAddress.emit(arg)
-      _ipAddress = arg
+  if is_blank(param_IPAddress) and arg != local_event_IPAddress.getArg():
+    info(0, 'IP address updated to %s from binding (previously %s)' % (arg, local_event_IPAddress.getArg()))
+    local_event_IPAddress.emit(arg)
 
 local_event_Name        = LocalEvent({'group': 'Information', 'order': 1, 'schema': {'type': 'string'}})
 local_event_Desc        = LocalEvent({'group': 'Information', 'order': 2, 'schema': {'type': 'string'}})
@@ -72,9 +69,12 @@ local_event_Snapshot    = LocalEvent({'group': 'Information', 'order': 9, 'schem
 local_event_ScreenPower = LocalEvent({'group': 'Control', 'schema': {'type': 'string', 'enum': ['On', 'Off']}})
 
 def main():
-  # Get IP address (parameter overrides bindings, otherwise last bound address used)
-  global _ipAddress
-  _ipAddress = local_event_IPAddress.getArg() if is_blank(param_IPAddress) else param_IPAddress
+  # IP address: parameter overrides bindings, otherwise the last bound address is used
+  if not is_blank(param_IPAddress):
+    previous = local_event_IPAddress.getArg()
+    if param_IPAddress != previous:
+      info(0, 'IP address set to %s from parameter (previously %s)' % (param_IPAddress, previous))
+      local_event_IPAddress.emit(param_IPAddress)
 
   # Set login information for authentication if required
   global _authenticationRequired
@@ -95,7 +95,8 @@ def main():
 ### HTTP Communications (with Digest authentication)
 
 def requestAPI(path, method='GET', body=None, contentType='application/json'):
-  if is_blank(_ipAddress):
+  ipAddress = local_event_IPAddress.getArg()
+  if is_blank(ipAddress):
     warn(0, 'No IP address (provide one, or bind the IP Address remote event)')
     return
 
@@ -103,7 +104,7 @@ def requestAPI(path, method='GET', body=None, contentType='application/json'):
     warn(0, 'Request not sent: authentication is required but username or password is missing')
     return
 
-  url = 'http://%s%s' % (_ipAddress, path)
+  url = 'http://%s%s' % (ipAddress, path)
 
   try:
     if not _authenticationRequired:
