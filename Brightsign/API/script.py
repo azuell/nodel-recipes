@@ -74,7 +74,7 @@ def main():
     previous = local_event_IPAddress.getArg()
     if param_IPAddress != previous:
       info(0, 'IP address set to %s from parameter (previously %s)' % (param_IPAddress, previous))
-      local_event_IPAddress.emit(param_IPAddress)
+  local_event_IPAddress.emit(param_IPAddress)
 
   # Set login information for authentication if required
   global _authenticationRequired
