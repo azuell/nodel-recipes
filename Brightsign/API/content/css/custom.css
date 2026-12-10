@@ -1,0 +1,185 @@
+body {
+  background-image: url('../img/background.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.mute > a,
+.show > a,
+.light > a,
+.power > a,
+.play > a {
+  font-family: 'Font Awesome 6 Pro';
+  font-weight: 900;
+  font-size: 0;
+}
+
+.mute > a::before,
+.show > a::before,
+.light > a::before,
+.play > a::before,
+.power > a[data-arg="Off"]::before {
+  font-size: 14px;
+}
+
+.mute > a[data-arg="Off"]:before { content: "\f028"; /* volume-high */ }
+.mute > a[data-arg="On"]:before  { content: "\f6a9"; /* volume-xmark */ }
+
+/* <switch> renders boolean data-arg values (true/false) instead of partialswitch's On/Off strings */
+.mute > a[data-arg="false"]:before { content: "\f028"; /* volume-high */ }
+.mute > a[data-arg="true"]:before  { content: "\f6a9"; /* volume-xmark */ }
+
+.show > a[data-arg="Off"]:before { content: "\f70c"; /* person-running */ }
+.show > a[data-arg="On"]:before  { content: "\f04b"; /* play */ }
+
+.light > a[data-arg="Off"]:before    { content: "\f673"; /* lightbulb-slash */ }
+.light > a[data-arg="On"]:before     { content: "\f0eb"; /* lightbulb */ }
+.light > a[data-arg="Bright"]:before { content: "\f185"; /* sun */ }
+
+.play > a[data-arg="Off"]:before { content: "\f04c"; /* pause */ }
+.play > a[data-arg="On"]:before  { content: "\f04b"; /* play */ }
+
+.power > a[data-arg="Off"]:before { content: "\f011"; /* power-off */ }
+.power > a[data-arg="On"] {
+  font-size: 14px;
+  font-weight: normal;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+
+/* Font Awesome overrides for MM node links — applies whether nested in a status panel or standalone.
+   The .statusgroup .panel-body > variants stay alongside the plain ones because core CSS floats/margins
+   glyphicons at a specificity our plain selector alone can't beat (see .statusgroup .panel-body span[class^="glyph"]) */
+.statusgroup .panel-body > a[data-link-node] .glyphicon,
+.statusgroup .panel-body > a[data-link-event] .glyphicon,
+.statusgroup .panel-body > a[data-link-url*="MM04ASMLighting"] .glyphicon,
+a[data-link-node] .glyphicon,
+a[data-link-event] .glyphicon,
+a[data-link-url*="MM04ASMLighting"] .glyphicon {
+  font-family: 'Font Awesome 6 Pro';
+  font-weight: 900;
+  font-style: normal;
+  float: none;
+  margin: 0;
+}
+.statusgroup .panel-body > a[data-link-node] .glyphicon::before,
+.statusgroup .panel-body > a[data-link-event] .glyphicon::before,
+a[data-link-node] .glyphicon::before,
+a[data-link-event] .glyphicon::before {
+  content: '\e4e5'; /* computer — default for all node links */
+}
+.statusgroup .panel-body > a[data-link-node*=" - Windows PC"] .glyphicon::before,
+.statusgroup .panel-body > a[data-link-node*=" - App Launcher"] .glyphicon::before,
+a[data-link-node*=" - Windows PC"] .glyphicon::before,
+a[data-link-node*=" - App Launcher"] .glyphicon::before {
+  content: '\f5fc'; /* laptop-code */
+}
+/* Area lighting shortcut links (Areas panel, Overview page) — same treatment as the node-link icons above, just a different glyph */
+.statusgroup .panel-body > a[data-link-url*="MM04ASMLighting"] .glyphicon::before,
+a[data-link-url*="MM04ASMLighting"] .glyphicon::before {
+  content: '\f0eb'; /* lightbulb */
+}
+a[data-link-node],
+a[data-link-event],
+a[data-link-url*="MM04ASMLighting"] {
+  color: #fff; /* status panels already get this from core CSS; this covers standalone links too */
+}
+
+/* Right-justify a node link when it's a direct child of a group, matching status-panel look.
+   Flex (not float) so the link sits flush at the box edge regardless of how much text precedes it. */
+.well:has(> a[data-link-node="ASM Network Monitors"]),
+.well:has(> a[data-link-node="ASM - Google Calendar Events Provider"]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* VNC and Web UI connect buttons (icon-only) — sized consistently whether inline in a status row or standalone */
+.vnc-connect,
+.web-connect {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.vnc-connect {
+  border: none;
+  background: transparent url('../img/vnc-logo.png') no-repeat center / contain;
+}
+.vnc-connect p {
+  display: none;
+}
+
+.web-connect {
+  border: none;
+  background: #288cf4; /* RealVNC logo blue, shared with .vnc-connect */
+  color: #fff;
+}
+.web-connect::before {
+  font-family: 'Font Awesome 6 Pro';
+  font-weight: 900;
+  content: '\f0ac'; /* globe */
+  font-size: 22px;
+}
+.web-connect p {
+  display: none;
+}
+
+/* App Launcher button positioning */
+[data-status*=" - App Launcher Status"] .panel-body {
+  position: relative;
+  min-height: 120px;
+}
+[data-status*=" - App Launcher Status"] .panel-body > :is(div[role="group"], a.btn-outline) {
+  position: absolute;
+  bottom: 15px;
+}
+[data-status*=" - App Launcher Status"] .panel-body > div[role="group"] {
+  right: 75px;
+}
+[data-status*=" - App Launcher Status"] .panel-body > a.btn-outline {
+  right: 15px;
+}
+
+
+.col-sm-4:has(> img.img-responsive[data-event]) {
+  container-type: inline-size;
+}
+img.img-responsive[data-event] {
+  max-height: 56.25cqw;
+  width: auto;
+}
+
+/* Scrub bar: small elapsed / remaining times either side of the slider */
+.scrub {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.scrub > [class*="col-"] {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.scrub form {
+  margin: 0;
+}
+.scrub .form-control {
+  height: 24px;
+  padding: 0 4px;
+  font-size: 12px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+}
+.scrub .range form > output {
+  display: none; /* the stock value readout laid over the slider (shown for volume, not wanted on a scrub bar) */
+}
+.scrub > :first-child .form-control { text-align: right; }
+.scrub > :last-child .form-control  { text-align: left; }

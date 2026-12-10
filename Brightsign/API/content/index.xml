@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="v1/index.xsl"?>
+
+<pages title="Brightsign" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="v1/index.xsd" css="css/custom.css">
+
+<!--- OVERVIEW  -->
+  <page title="Overview" action="Information">
+    <row>
+      <column xs="12" md="4">
+        <title>Status</title>
+        <status event="Status">Player health</status>
+        <field event="LastContactDetect"/>
+        <button action="StatusCheck">Poll</button>
+
+        <gap/>
+        <title>Control</title>
+        <partialswitch event="ScreenPower" action="ScreenPower"/>
+        <gap value="10"/>
+        <button action="Reboot" class="btn-danger" confirm="true" confirmtitle="Reboot player" confirmtext="Reboot the BrightSign player? It will be offline for about a minute.">Reboot</button>
+      </column>
+
+      <column xs="12" md="4">
+        <title>Player</title>
+        <text>Name</text>
+        <field event="Name"/>
+        <text>Description</text>
+        <field event="Desc"/>
+        <text>Model</text>
+        <field event="Model"/>
+        <text>Serial</text>
+        <field event="Serial"/>
+        <text>IP address</text>
+        <field event="IPAddress"/>
+      </column>
+
+      <column xs="12" md="4">
+        <title>System</title>
+        <text>Uptime</text>
+        <field event="Uptime"/>
+        <text>Firmware</text>
+        <field event="FW"/>
+        <text>Boot version</text>
+        <field event="BootVersion"/>
+        <text>Video mode</text>
+        <field event="VideoMode"/>
+        <gap value="10"/>
+        <button action="Information">Refresh</button>
+      </column>
+    </row>
+
+    <!-- Playback controls depend on what the show is playing (Media event) -->
+    <row>
+      <column xs="12" md="4" showevent="Media" showvalue='["video","audio"]'>
+        <title>Playback</title>
+        <partialswitch event="Playback" action="Playback" class="play"/>
+        <gap value="10"/>
+        <range event="Volume" action="Volume" min="0" max="100" step="1"/>
+        <gap value="10"/>
+        <partialswitch event="Mute" action="Mute" class="mute"/>
+      </column>
+
+      <column xs="12" md="4" showevent="Media" showvalue="image">
+        <title>Playback</title>
+        <text>A still image is showing, so there is nothing to play, pause or adjust.</text>
+      </column>
+
+      <column xs="12" md="4" showevent="Media" showvalue="html5">
+        <title>Web page</title>
+        <text>A web page is showing, so there is nothing to play, pause or adjust.</text>
+        <button action="RefreshPage">Refresh Page</button>
+      </column>
+
+      <column xs="12" md="4" showevent="Media" showvalue='["video","audio","image","html5","liveVideo","mediaList","mediaRSS","playFile","stream","mjpeg"]'>
+        <title>Content</title>
+        <dynamicselect data="States" event="State" action="State" class="btn-default"/>
+      </column>
+
+      <column xs="12" md="4" showevent="Media" showvalue="none">
+        <title>Playback</title>
+        <text>The Nodel plugin was not found on the player.</text>
+        <button action="InstallPlugin" arg="true" class="btn-warning" confirm="true" confirmtitle="Install plugin" confirmtext="Install the Nodel plugin on the player? The player will reboot.">Install Plugin</button>
+      </column>
+    </row>
+
+    <!-- Scrub bar: elapsed | slider | remaining (video only, only video reports a length) -->
+    <row class="scrub" showevent="Media" showvalue="video">
+      <column xs="2" sm="1">
+        <field event="Elapsed"/>
+      </column>
+      <column xs="8" sm="10">
+        <range event="Progress" action="Seek" min="0" max="100" step="1"/>
+      </column>
+      <column xs="2" sm="1">
+        <field event="Remaining"/>
+      </column>
+    </row>
+
+    <row>
+      <column xs="12">
+        <title>Snapshot</title>
+        <image source="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" event="Snapshot"/>
+        <gap value="10"/>
+        <button action="Snapshot">Generate Snapshot</button>
+      </column>
+    </row>
+  </page>
+</pages>
