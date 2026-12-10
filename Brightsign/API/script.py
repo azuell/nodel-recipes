@@ -3,9 +3,9 @@
 
 ---
 
-`REV 5 2026.12.07 azuell`
+`REV 5 2026.12.10 azuell`
 
-***NOTE: REQUIRES [LDWS](https://docs.brightsign.biz/develop/local-dws-apis) ENABLED IN BRIGHTSIGN PLAYER SETUP***
+***NOTE: REQUIRES LATEST [LDWS](https://docs.brightsign.biz/develop/local-dws-apis) ENABLED IN BRIGHTSIGN PLAYER SETUP***
 
 * Control player with reboot, screen on/off
 * Optional authentication using HTTP Digest authentication
