@@ -3,7 +3,7 @@
 
 ---
 
-`REV 5 2026.12.10 azuell`
+`REV 5.1 2026.12.10 azuell`
 
 ***NOTE: REQUIRES LATEST [LDWS](https://docs.brightsign.biz/develop/local-dws-apis) ENABLED IN BRIGHTSIGN PLAYER SETUP***
 
@@ -14,6 +14,7 @@
 
 **REVISION HISTORY**
 
+* rev 5.1: Fix socket leak with authentication on
 * rev 5: Expand to handle PUT request, Add screen power save mode, video mode, reboot, health
 * rev 4: Add authentication, remote IP binding, cleanup logging/status
 * rev 3: BrightSign monitoring only using its built-in API (no authentication)
@@ -118,10 +119,41 @@ def requestAPI(path, method='GET', body=None, contentType='application/json'):
     headers = {'Content-Type': contentType} if body else {}
     request = urllib2.Request(url, data, headers)
     request.get_method = lambda: method # allow PUT DELETE etc beyond GET/POST
-    return urllib2.build_opener(urllib2.HTTPDigestAuthHandler(passwords)).open(request).read()
+    return readAndClose(lambda: urllib2.build_opener(ClosingDigestAuthHandler(passwords)).open(request))
 
   except (Exception, Throwable), e: # get_url raises Java exceptions
     warn(0, 'Request failed: %s' % e)
+
+class ClosingDigestAuthHandler(urllib2.HTTPDigestAuthHandler):
+  # urllib2 never closes the first (401) response of a Digest handshake, which leaks a socket on every request
+  def http_error_401(self, req, fp, code, msg, headers):
+    try:
+      return urllib2.HTTPDigestAuthHandler.http_error_401(self, req, fp, code, msg, headers)
+    finally:
+      try:
+        fp.close()
+      except:
+        pass
+
+def readAndClose(opener):
+  # Jython does not close a response's socket when it is garbage collected, so every un-closed response leaks a
+  # socket (stuck in CLOSE_WAIT) until the host runs out of handles. HTTP errors hold a socket too, so close those.
+  resp = None
+  try:
+    resp = opener()
+    return resp.read()
+  except urllib2.HTTPError, e:
+    try:
+      e.close()
+    except:
+      pass
+    raise
+  finally:
+    if resp is not None:
+      try:
+        resp.close()
+      except:
+        pass
 
 ### Information and Snapshots
 
